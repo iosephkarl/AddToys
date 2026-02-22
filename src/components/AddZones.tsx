@@ -15,7 +15,7 @@ export default function AddZones() {
   return (
     <div className="space-y-8">
       <section>
-        <h1 className="text-3xl font-bold mb-2">OpenZones</h1>
+        <h1 className="text-3xl font-bold mb-2">AddZones</h1>
         <p className="text-gray-400">Create window layouts to help make multi-tasking easy.</p>
       </section>
 

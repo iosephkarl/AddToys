@@ -1,0 +1,6 @@
+fastapi
+uvicorn
+python-multipart
+better-sqlite3-python
+pytesseract
+Pillow

@@ -342,7 +342,7 @@ export default function Settings({
                 </div>
               </div>
               <p className="text-xs text-gray-400 leading-relaxed">
-                AddToys is an open-source suite of productivity tools for Linux and other distributions, inspired by Microsoft PowerToys. This application was developed by iosephkarl, a No-Code developer, leveraging Google AI Studio.
+                AddToys is an open-source suite of productivity tools for Linux and other distributions, inspired by Microsoft PowerToys. This application was developed by iosephkarl, a No-Code developer.
               </p>
               <div className="pt-4 space-y-2">
                 <a 

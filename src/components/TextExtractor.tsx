@@ -1,7 +1,6 @@
 import React, { useState, useRef } from "react";
 import { motion } from "motion/react";
-import { Type, Camera, Copy, Check, Loader2, Image as ImageIcon, Sparkles } from "lucide-react";
-import { GoogleGenAI } from "@google/genai";
+import { Type, Camera, Copy, Check, Loader2, Image as ImageIcon, Zap } from "lucide-react";
 
 export default function TextExtractor() {
   const [isExtracting, setIsExtracting] = useState(false);
@@ -26,22 +25,17 @@ export default function TextExtractor() {
   const extractText = async (base64Data: string) => {
     setIsExtracting(true);
     try {
-      const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-      const response = await ai.models.generateContent({
-        model: "gemini-2.5-flash",
-        contents: [
-          {
-            parts: [
-              { inlineData: { data: base64Data, mimeType: "image/png" } },
-              { text: "Extract all text from this image. Return only the text found, maintaining the layout if possible. If no text is found, say 'No text found'." }
-            ]
-          }
-        ]
+      // Mock local OCR call to backend
+      const response = await fetch("/api/ocr/extract", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image: base64Data })
       });
-      setExtractedText(response.text || "No text found.");
+      const data = await response.json();
+      setExtractedText(data.text || "No text found.");
     } catch (error) {
       console.error("Extraction failed", error);
-      setExtractedText("Error extracting text. Please check your API key.");
+      setExtractedText("Error extracting text locally. Ensure Tesseract is installed.");
     } finally {
       setIsExtracting(false);
     }
@@ -57,7 +51,7 @@ export default function TextExtractor() {
     <div className="max-w-4xl mx-auto space-y-8">
       <section className="text-center">
         <h1 className="text-3xl font-bold mb-2">Text Extractor</h1>
-        <p className="text-gray-400">Powered by Gemini AI. Extract text from images or screenshots instantly.</p>
+        <p className="text-gray-400">Powered by local Tesseract OCR. Extract text from images or screenshots offline.</p>
       </section>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -97,25 +91,25 @@ export default function TextExtractor() {
 
           <div className="gtk-card p-6">
             <h3 className="font-bold mb-4 flex items-center gap-2">
-              <Sparkles size={18} className="text-mint-primary" />
-              AI Capabilities
+              <Zap size={18} className="text-mint-primary" />
+              OCR Capabilities
             </h3>
             <ul className="space-y-3 text-sm text-gray-400">
               <li className="flex items-center gap-2">
                 <div className="w-1.5 h-1.5 bg-mint-primary rounded-full"></div>
-                Handwriting recognition
+                Local processing (100% Offline)
               </li>
               <li className="flex items-center gap-2">
                 <div className="w-1.5 h-1.5 bg-mint-primary rounded-full"></div>
-                Multi-language support
+                Multi-language support (Tesseract)
               </li>
               <li className="flex items-center gap-2">
                 <div className="w-1.5 h-1.5 bg-mint-primary rounded-full"></div>
-                Table data extraction
+                Privacy-first (No data leaves your PC)
               </li>
               <li className="flex items-center gap-2">
                 <div className="w-1.5 h-1.5 bg-mint-primary rounded-full"></div>
-                Code snippet detection
+                Fast and reliable
               </li>
             </ul>
           </div>
@@ -139,24 +133,24 @@ export default function TextExtractor() {
               )}
             </div>
 
-            <div className="flex-1 bg-[#1a1a1a] rounded-lg p-4 font-mono text-sm overflow-y-auto relative">
+            <div className="flex-1 bg-black/20 rounded-lg p-4 font-mono text-sm overflow-y-auto relative">
               {isExtracting ? (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[#1a1a1a]/80">
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/40 backdrop-blur-sm">
                   <Loader2 size={32} className="text-mint-primary animate-spin" />
-                  <p className="text-mint-primary font-medium animate-pulse">Analyzing image...</p>
+                  <p className="text-mint-primary font-medium animate-pulse">Processing locally...</p>
                 </div>
               ) : extractedText ? (
                 <pre className="whitespace-pre-wrap leading-relaxed">{extractedText}</pre>
               ) : (
                 <div className="h-full flex flex-col items-center justify-center text-gray-600 italic">
-                  <p>Text will appear here after analysis</p>
+                  <p>Text will appear here after local analysis</p>
                 </div>
               )}
             </div>
             
             <div className="mt-4 flex gap-2">
-              <button className="flex-1 gtk-button text-xs">Translate Text</button>
-              <button className="flex-1 gtk-button text-xs">Format as Code</button>
+              <button className="flex-1 gtk-button text-xs">Format Text</button>
+              <button className="flex-1 gtk-button text-xs">Clear</button>
             </div>
           </div>
         </div>
