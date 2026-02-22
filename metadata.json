@@ -1,0 +1,5 @@
+{
+  "name": "AddToys",
+  "description": "A modular suite of productivity utilities for Linux Mint and other distributions, inspired by Microsoft PowerToys.",
+  "requestFramePermissions": []
+}

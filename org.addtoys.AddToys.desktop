@@ -1,0 +1,20 @@
+[Desktop Entry]
+Name=AddToys
+Comment=Productivity utilities for Linux
+Exec=addtoys %U
+Icon=org.addtoys.AddToys
+Terminal=false
+Type=Application
+Categories=Utility;Settings;
+Keywords=Productivity;Tools;Utilities;PowerToys;
+StartupNotify=true
+MimeType=text/plain;
+Actions=OpenClipboard;OpenRun;
+
+[Desktop Action OpenClipboard]
+Name=Open Clipboard History
+Exec=addtoys --open-clipboard
+
+[Desktop Action OpenRun]
+Name=Open Quick Launcher
+Exec=addtoys --open-run
