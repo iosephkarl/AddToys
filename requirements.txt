@@ -1,6 +1,5 @@
-fastapi
-uvicorn
-python-multipart
-better-sqlite3-python
-pytesseract
-Pillow
+# AddToys Python Dependencies
+# Core app uses Python Standard Library only.
+# Optional modules require:
+# sudo apt install tesseract-ocr
+# pip install pytesseract Pillow psutil
