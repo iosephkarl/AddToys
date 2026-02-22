@@ -110,10 +110,16 @@ class AddToysHandler(http.server.SimpleHTTPRequestHandler):
         <!-- Sidebar -->
         <div class="w-72 bg-slate-900 flex-shrink-0 border-r border-slate-800 flex flex-col">
             <div class="p-6 flex items-center gap-4 border-b border-slate-800">
-                <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <rect width="32" height="32" rx="8" fill="#10B981"/>
-                    <path d="M16 8V24M8 16H24" stroke="white" stroke-width="3" stroke-linecap="round"/>
-                    <circle cx="16" cy="16" r="4" fill="white" fill-opacity="0.2"/>
+                <svg width="40" height="40" viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="1024" height="1024" rx="160" fill="#555555"/>
+                    <rect x="150" y="150" width="100" height="450" fill="#E81123"/>
+                    <rect x="250" y="150" width="100" height="450" fill="#FF8C00"/>
+                    <rect x="350" y="150" width="100" height="450" fill="#FFF100"/>
+                    <rect x="450" y="150" width="100" height="450" fill="#00CC6A"/>
+                    <rect x="550" y="150" width="100" height="450" fill="#0078D7"/>
+                    <rect x="650" y="150" width="100" height="450" fill="#4B0082"/>
+                    <rect x="750" y="150" width="100" height="450" fill="#8B00FF"/>
+                    <text x="512" y="820" fill="white" font-family="Inter, sans-serif" font-weight="bold" font-size="180" text-anchor="middle">AddToys</text>
                 </svg>
                 <div class="flex flex-col">
                     <h1 class="text-xl font-bold leading-none">AddToys</h1>
@@ -327,9 +333,9 @@ class AddToysHandler(http.server.SimpleHTTPRequestHandler):
                         <div class="gtk-card border-emerald-500/30">
                             <h3 class="text-xl font-bold mb-4">About AddToys</h3>
                             <p class="text-slate-400 text-sm leading-relaxed mb-6">
-                                AddToys is a 100% offline, privacy-first productivity suite for Linux. 
-                                It leverages local system libraries and Python to provide a high-performance 
-                                experience without any cloud dependencies.
+                                AddToys is a 100% offline productivity suite for Linux. 
+                                In this preview, we use a Python-powered web interface for compatibility. 
+                                For native desktop deployment, the core logic integrates seamlessly with <strong>GTK (PyGObject)</strong> or <strong>Qt</strong>, ensuring a zero-dependency, local-only experience.
                             </p>
                             <div class="flex gap-4">
                                 <button class="px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded text-xs font-bold transition-colors">VIEW LICENSE</button>
