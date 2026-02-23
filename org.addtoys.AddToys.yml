@@ -1,0 +1,26 @@
+app-id: org.addtoys.AddToys
+runtime: org.gnome.Platform
+runtime-version: '45'
+sdk: org.gnome.Sdk
+command: addtoys
+modules:
+  - name: python3-pyqt6
+    buildsystem: simple
+    build-commands:
+      - pip3 install --prefix=/app PyQt6 PyQt6-WebEngine psutil
+  - name: addtoys
+    buildsystem: simple
+    build-commands:
+      - install -D desktop_wrapper.py /app/bin/addtoys
+      - cp main.py /app/bin/
+      - cp -r addtoys /app/bin/
+    sources:
+      - type: dir
+        path: .
+finish-args:
+  - --share=ipc
+  - --socket=x11
+  - --socket=wayland
+  - --share=network
+  - --filesystem=home
+  - --device=dri

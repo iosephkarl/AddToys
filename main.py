@@ -84,6 +84,27 @@ class AddToysHandler(http.server.SimpleHTTPRequestHandler):
             self.send_header('Content-type', 'application/json')
             self.end_headers()
             self.wfile.write(json.dumps(app_logic.get_system_info()).encode())
+        elif self.path == '/api/open-config':
+            config_path = os.path.expanduser("~/.config/addtoys")
+            if not os.path.exists(config_path):
+                os.makedirs(config_path)
+            
+            # In a real desktop environment, this opens the file manager
+            try:
+                import subprocess
+                if platform.system() == "Linux":
+                    subprocess.Popen(["xdg-open", config_path])
+                elif platform.system() == "Darwin":
+                    subprocess.Popen(["open", config_path])
+                elif platform.system() == "Windows":
+                    os.startfile(config_path)
+            except Exception as e:
+                print(f"Error opening config: {e}")
+
+            self.send_response(200)
+            self.send_header('Content-type', 'application/json')
+            self.end_headers()
+            self.wfile.write(json.dumps({"status": "success", "path": config_path}).encode())
         else:
             super().do_GET()
 
@@ -225,6 +246,16 @@ class AddToysHandler(http.server.SimpleHTTPRequestHandler):
             document.documentElement.style.setProperty('--accent', color);
             renderSidebar();
             renderContent();
+        }
+
+        async function openConfig() {
+            try {
+                const res = await fetch('/api/open-config');
+                const data = await res.json();
+                alert('Tentando abrir a pasta: ' + data.path + '\\n\\nNota: Em ambientes de sandbox, a abertura automática do gerenciador de arquivos pode ser restrita.');
+            } catch (e) {
+                alert('Erro ao tentar abrir a pasta de configuração.');
+            }
         }
 
         function renderSidebar() {
@@ -387,6 +418,12 @@ class AddToysHandler(http.server.SimpleHTTPRequestHandler):
                                 In this preview, we use a Python-powered web interface for compatibility. 
                                 For native desktop deployment, the core logic integrates seamlessly with <strong>GTK (PyGObject)</strong> or <strong>Qt</strong>, ensuring a zero-dependency, local-only experience.
                             </p>
+                            <div class="flex flex-col gap-3">
+                                <button onclick="openConfig()" class="w-full px-4 py-3 bg-accent hover:opacity-90 rounded-lg text-xs font-bold text-white transition-all flex items-center justify-center gap-2">
+                                    <i class="material-icons text-sm">folder_open</i> ABRIR PASTA DE CONFIGURAÇÃO
+                                </button>
+                                <p class="text-[10px] text-center text-slate-500">Local: ~/.config/addtoys/</p>
+                            </div>
                         </div>
                     </div>
                 `;
