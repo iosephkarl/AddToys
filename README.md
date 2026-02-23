@@ -1,20 +1,50 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# AddToys - Linux Productivity Suite
 
-# Run and deploy your AI Studio app
+AddToys is a native Python/Qt application for Linux that provides a suite of productivity tools inspired by Microsoft PowerToys.
 
-This contains everything you need to run your app locally.
+## Features
 
-View your app in AI Studio: https://ai.studio/apps/bae30ad5-b48e-4890-90cf-89d1a687d67c
+- **AddRun**: Quick launcher (Alt+Space style).
+- **PowerRename**: Bulk file renaming with regex support.
+- **Color Picker**: System-wide color selection.
+- **Clipboard History**: Track and manage your clipboard.
+- **System Dashboard**: Monitor CPU, RAM, and Uptime.
 
-## Run Locally
+## Installation on Linux Mint / Ubuntu
 
-**Prerequisites:**  Node.js
+### 1. Using the Setup Script (Recommended)
 
+Run the following command in the project directory:
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+```bash
+chmod +x setup.sh
+./setup.sh
+```
+
+This will install all necessary system dependencies (`python3-pyqt6`, `psutil`, etc.), copy the files to `/opt/addtoys`, and create a desktop entry.
+
+### 2. Manual Installation
+
+Install dependencies:
+```bash
+sudo apt update
+sudo apt install python3-pyqt6 python3-pyqt6.qtwebengine python3-psutil python3-pil python3-pyperclip python3-pynput python3-pytesseract tesseract-ocr wmctrl
+```
+
+Run the app:
+```bash
+python3 main.py
+```
+
+## Configuration
+
+Settings and history are stored in `~/.config/addtoys/`. You can open this folder directly from the AddToys Settings page.
+
+## Packaging as .deb
+
+To build a `.deb` package, you can use `dpkg-buildpackage`:
+
+```bash
+sudo apt install devscripts debhelper
+dpkg-buildpackage -us -uc -b
+```

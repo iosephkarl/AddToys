@@ -5,6 +5,6 @@
   "scripts": {
     "dev": "python3 main.py",
     "start": "python3 main.py",
-    "lint": "python3 -m py_compile main.py desktop_wrapper.py addtoys/*.py"
+    "lint": "python3 -m py_compile main.py addtoys/*.py addtoys/modules/*.py"
   }
 }

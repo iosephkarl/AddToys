@@ -1,5 +1,5 @@
 {
   "name": "AddToys",
-  "description": "A modular suite of productivity utilities for Linux Mint and other distributions, inspired by Microsoft PowerToys.",
+  "description": "AddToys is a native Python/Qt desktop application for Linux, providing a suite of productivity tools like PowerRename, Color Picker, and Clipboard History.",
   "requestFramePermissions": []
 }

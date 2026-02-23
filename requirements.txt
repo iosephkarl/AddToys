@@ -1,5 +1,12 @@
 # AddToys Python Dependencies
-# Core app uses Python Standard Library only.
-# Optional modules require:
-# sudo apt install tesseract-ocr
-# pip install pytesseract Pillow psutil
+# These are the Python packages required for the app.
+# On Linux Mint/Ubuntu, it is better to install them via apt:
+# sudo apt install python3-pyqt6 python3-pyqt6.qtwebengine python3-psutil python3-pil python3-pyperclip python3-pynput python3-pytesseract
+
+PyQt6>=6.4.0
+PyQt6-WebEngine>=6.4.0
+psutil>=5.9.0
+pytesseract>=0.3.10
+Pillow>=9.0.0
+pynput>=1.7.6
+pyperclip>=1.8.2

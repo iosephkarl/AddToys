@@ -1,0 +1,14 @@
+Source: addtoys
+Section: utils
+Priority: optional
+Maintainer: AddToys Team <contact@addtoys.org>
+Build-Depends: debhelper-compat (= 13), python3-all
+Standards-Version: 4.5.0
+Homepage: https://github.com/addtoys/addtoys
+
+Package: addtoys
+Architecture: all
+Depends: ${python3:Depends}, ${misc:Depends}, python3-pyqt6, python3-pyqt6.qtwebengine, python3-psutil, python3-pil, python3-pyperclip, python3-pynput, python3-pytesseract, tesseract-ocr, wmctrl
+Description: Productivity utilities for Linux
+ AddToys is a suite of productivity tools for Linux, inspired by Microsoft PowerToys.
+ It includes tools for bulk renaming, color picking, clipboard history, and more.
