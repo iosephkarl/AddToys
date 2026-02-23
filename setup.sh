@@ -6,7 +6,7 @@ echo "🚀 Starting AddToys Installation..."
 # 1. Install System Dependencies
 echo "📦 Installing system dependencies..."
 sudo apt update
-sudo apt install -y python3-pyqt6 python3-pyqt6.qtwebengine python3-psutil python3-pil python3-pyperclip python3-pynput python3-pytesseract tesseract-ocr wmctrl
+sudo apt install -y python3-pyqt6 python3-pyqt6.qtwebengine python3-psutil python3-pil python3-pyperclip python3-pynput python3-pytesseract tesseract-ocr wmctrl x11-utils xdotool
 
 # 2. Create Application Directory
 echo "📂 Creating application directory..."
@@ -29,9 +29,10 @@ fi
 
 # 5. Install Icon
 echo "🎨 Installing icon..."
-# We use a system icon as fallback, but if we have a logo, we install it.
-# For now, we'll ensure the desktop file points to a valid system icon or our custom one.
+sudo mkdir -p /usr/share/icons/hicolor/scalable/apps
+sudo cp icon.svg /usr/share/icons/hicolor/scalable/apps/org.addtoys.AddToys.svg
 sudo update-desktop-database /usr/share/applications/
+sudo gtk-update-icon-cache /usr/share/icons/hicolor/
 
 echo "✅ Installation Complete!"
 echo "You can now find AddToys in your application menu or run 'addtoys' from the terminal."

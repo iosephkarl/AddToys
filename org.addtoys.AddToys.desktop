@@ -2,7 +2,7 @@
 Name=AddToys
 Comment=Productivity utilities for Linux
 Exec=addtoys %U
-Icon=preferences-system-details
+Icon=org.addtoys.AddToys
 Terminal=false
 Type=Application
 Categories=Utility;Settings;

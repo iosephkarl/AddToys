@@ -11,6 +11,7 @@ from PyQt6.QtWidgets import (QApplication, QMainWindow, QSystemTrayIcon, QMenu,
                              QMessageBox)
 from PyQt6.QtGui import QIcon, QAction, QPixmap, QColor
 from PyQt6.QtCore import Qt, QSize, pyqtSignal
+from addtoys.resources import ICON_SVG
 
 # Ensure the local modules are importable
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
@@ -28,6 +29,12 @@ class AddToysMainWindow(QMainWindow):
         super().__init__()
         self.setWindowTitle("AddToys Settings")
         self.setMinimumSize(900, 600)
+        
+        # Set Window Icon from integrated SVG
+        icon_pixmap = QPixmap()
+        icon_pixmap.loadFromData(ICON_SVG.encode('utf-8'))
+        self.setWindowIcon(QIcon(icon_pixmap))
+        
         self.setup_ui()
         self.load_theme()
 
@@ -52,7 +59,7 @@ class AddToysMainWindow(QMainWindow):
         # Add items to sidebar and stack
         self.add_sidebar_item("Dashboard", "dashboard", self.create_dashboard_page())
         
-        # Tools
+        # Tools (Sorted Alphabetically)
         self.tools = [
             ("AddRun", "search", "Quick launcher for apps and files."),
             ("AddZones", "grid_view", "Window layout manager."),
@@ -69,8 +76,9 @@ class AddToysMainWindow(QMainWindow):
             ("Text Extractor", "type_specimen", "OCR text extraction from images."),
             ("ZoomIt", "zoom_in", "Screen zoom and annotation.")
         ]
+        self.tools.sort(key=lambda x: x[0])
         
-        for name, icon, desc in sorted(self.tools):
+        for name, icon, desc in self.tools:
             self.add_sidebar_item(name, icon, self.create_tool_page(name, desc))
 
         self.add_sidebar_item("Settings", "settings", self.create_settings_page())
@@ -197,25 +205,58 @@ class AddToysMainWindow(QMainWindow):
     def launch_tool(self, name):
         print(f"Launching {name}...")
         try:
-            if name == "PowerRename":
-                from addtoys.modules.power_rename import PowerRenameDialog
-                self.pr = PowerRenameDialog(self)
-                self.pr.show()
+            if name == "AddRun":
+                from addtoys.modules.addrun import AddRunDialog
+                self.ar = AddRunDialog(self)
+                self.ar.show()
+            elif name == "AddZones":
+                from addtoys.modules.addzones import AddZonesDialog
+                self.az = AddZonesDialog(self)
+                self.az.show()
+            elif name == "Always On Top":
+                from addtoys.modules.always_on_top import toggle_always_on_top
+                toggle_always_on_top()
+            elif name == "Clipboard History":
+                from addtoys.modules.clipboard import ClipboardManager
+                cm = ClipboardManager()
+                history = cm.get_history()
+                QMessageBox.information(self, "Clipboard History", "\n".join(history) if history else "History is empty.")
             elif name == "Color Picker":
                 from addtoys.modules.colorpicker import ColorPicker
                 self.cp = ColorPicker()
                 self.cp.show()
-            elif name == "AddRun":
-                from addtoys.modules.addrun import AddRunDialog
-                self.ar = AddRunDialog(self)
-                self.ar.show()
-            elif name == "Clipboard History":
-                from addtoys.modules.clipboard import ClipboardManager
-                # In a real app, this would be a persistent service
-                # For now, we just show the history
-                cm = ClipboardManager()
-                history = cm.get_history()
-                QMessageBox.information(self, "Clipboard History", "\n".join(history) if history else "History is empty.")
+            elif name == "Crop and Lock":
+                from addtoys.modules.crop_and_lock import CropAndLock
+                self.cl = CropAndLock(self)
+                self.cl.show()
+            elif name == "Image Resizer":
+                from addtoys.modules.image_resizer import ImageResizerDialog
+                self.ir = ImageResizerDialog(self)
+                self.ir.show()
+            elif name == "Keyboard Manager":
+                from addtoys.modules.keyboard_manager import KeyboardManager
+                self.km = KeyboardManager(self)
+                self.km.show()
+            elif name == "PowerRename":
+                from addtoys.modules.power_rename import PowerRenameDialog
+                self.pr = PowerRenameDialog(self)
+                self.pr.show()
+            elif name == "Quick Accent":
+                from addtoys.modules.quick_accent import QuickAccent
+                self.qa = QuickAccent('a')
+                self.qa.show()
+            elif name == "Screen Ruler":
+                from addtoys.modules.screen_ruler import ScreenRuler
+                self.sr = ScreenRuler()
+            elif name == "Shortcut Guide":
+                from addtoys.modules.shortcut_guide import ShortcutGuide
+                self.sg = ShortcutGuide()
+            elif name == "Text Extractor":
+                from addtoys.modules.text_extractor import TextExtractor
+                self.te = TextExtractor()
+            elif name == "ZoomIt":
+                from addtoys.modules.zoomit import ZoomIt
+                self.zi = ZoomIt()
         except ImportError as e:
             QMessageBox.critical(self, "Error", f"Missing dependencies for {name}.\nError: {e}")
         except Exception as e:
@@ -251,7 +292,9 @@ def main():
     
     # System Tray
     tray_icon = QSystemTrayIcon(window)
-    # tray_icon.setIcon(QIcon("icon.png")) # Placeholder
+    icon_pixmap = QPixmap()
+    icon_pixmap.loadFromData(ICON_SVG.encode('utf-8'))
+    tray_icon.setIcon(QIcon(icon_pixmap))
     
     menu = QMenu()
     show_action = QAction("Settings", window)

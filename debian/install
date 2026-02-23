@@ -2,3 +2,4 @@ main.py usr/share/addtoys/
 addtoys/* usr/share/addtoys/addtoys/
 org.addtoys.AddToys.desktop usr/share/applications/
 addtoys-launcher.sh usr/bin/addtoys
+icon.svg usr/share/icons/hicolor/scalable/apps/org.addtoys.AddToys.svg
