@@ -8,10 +8,12 @@ from PyQt6.QtWidgets import (QApplication, QMainWindow, QSystemTrayIcon, QMenu,
                              QWidget, QVBoxLayout, QHBoxLayout, QLabel, 
                              QPushButton, QStackedWidget, QListWidget, 
                              QListWidgetItem, QFrame, QCheckBox, QScrollArea,
-                             QMessageBox)
-from PyQt6.QtGui import QIcon, QAction, QPixmap, QColor
-from PyQt6.QtCore import Qt, QSize, pyqtSignal
+                             QMessageBox, QSizePolicy)
+from PyQt6.QtGui import QIcon, QAction, QPixmap, QColor, QFont
+from PyQt6.QtCore import Qt, QSize, pyqtSignal, QTimer
 from addtoys.resources import ICON_SVG
+from addtoys.modules.clipboard_daemon import ClipboardMonitor
+from addtoys.modules.clipboard import ClipboardManager
 
 # Ensure the local modules are importable
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
@@ -28,15 +30,26 @@ class AddToysMainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("AddToys Settings")
-        self.setMinimumSize(900, 600)
+        self.setMinimumSize(1000, 700)
         
         # Set Window Icon from integrated SVG
         icon_pixmap = QPixmap()
         icon_pixmap.loadFromData(ICON_SVG.encode('utf-8'))
         self.setWindowIcon(QIcon(icon_pixmap))
         
+        # Initialize Backend
+        self.clipboard_manager = ClipboardManager()
+        self.clipboard_monitor = ClipboardMonitor()
+        self.clipboard_monitor.clipboard_changed.connect(self.clipboard_manager.add_to_history)
+        self.clipboard_monitor.start()
+        
         self.setup_ui()
         self.load_theme()
+        
+        # Dashboard Update Timer
+        self.stats_timer = QTimer()
+        self.stats_timer.timeout.connect(self.update_dashboard_stats)
+        self.stats_timer.start(2000) # Update every 2 seconds
 
     def setup_ui(self):
         central_widget = QWidget()
@@ -97,50 +110,86 @@ class AddToysMainWindow(QMainWindow):
         layout = QVBoxLayout(page)
         layout.setContentsMargins(40, 40, 40, 40)
         
+        header_layout = QHBoxLayout()
+        
+        # Logo in Dashboard
+        logo_label = QLabel()
+        logo_pixmap = QPixmap()
+        logo_pixmap.loadFromData(ICON_SVG.encode('utf-8'))
+        logo_label.setPixmap(logo_pixmap.scaled(80, 80, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation))
+        header_layout.addWidget(logo_label)
+        
+        title_vbox = QVBoxLayout()
         title = QLabel("Dashboard")
-        title.setStyleSheet("font-size: 32px; font-weight: bold;")
-        layout.addWidget(title)
+        title.setStyleSheet("font-size: 32px; font-weight: bold; color: white;")
+        title_vbox.addWidget(title)
         
         subtitle = QLabel("Welcome to AddToys. Your system is optimized and ready.")
         subtitle.setStyleSheet("font-size: 16px; color: #94a3b8;")
-        layout.addWidget(subtitle)
+        title_vbox.addWidget(subtitle)
+        header_layout.addLayout(title_vbox)
+        header_layout.addStretch()
         
+        layout.addLayout(header_layout)
         layout.addSpacing(40)
         
         # Stats Grid
-        stats_layout = QHBoxLayout()
+        self.stats_layout = QHBoxLayout()
+        self.stat_cards = {}
         
-        cpu_val = "N/A"
-        ram_val = "N/A"
-        uptime_val = "N/A"
-        
-        try:
-            import psutil
-            cpu_val = f"{psutil.cpu_percent()}%"
-            ram_val = f"{psutil.virtual_memory().percent}%"
-            import time
-            from datetime import datetime
-            boot_time = datetime.fromtimestamp(psutil.boot_time())
-            uptime = datetime.now() - boot_time
-            uptime_val = str(uptime).split('.')[0]
-        except:
-            pass
-
-        for label, val in [("CPU", cpu_val), ("RAM", ram_val), ("Uptime", uptime_val)]:
+        for label in ["CPU", "RAM", "Uptime"]:
             card = QFrame()
-            card.setStyleSheet("background-color: #1e293b; border-radius: 10px; padding: 20px;")
+            card.setStyleSheet("background-color: #1e293b; border-radius: 12px; padding: 25px; border: 1px solid #334155;")
             card_layout = QVBoxLayout(card)
             l = QLabel(label)
-            l.setStyleSheet("color: #94a3b8; font-size: 12px; font-weight: bold;")
-            v = QLabel(val)
-            v.setStyleSheet("font-size: 24px; font-weight: bold;")
+            l.setStyleSheet("color: #94a3b8; font-size: 14px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px;")
+            v = QLabel("Loading...")
+            v.setStyleSheet("font-size: 28px; font-weight: bold; color: #10b981;")
             card_layout.addWidget(l)
             card_layout.addWidget(v)
-            stats_layout.addWidget(card)
-        layout.addLayout(stats_layout)
+            self.stats_layout.addWidget(card)
+            self.stat_cards[label] = v
+            
+        layout.addLayout(self.stats_layout)
+        
+        # Quick Actions
+        layout.addSpacing(40)
+        actions_label = QLabel("Quick Status")
+        actions_label.setStyleSheet("font-size: 20px; font-weight: bold; color: white;")
+        layout.addWidget(actions_label)
+        
+        status_box = QFrame()
+        status_box.setStyleSheet("background-color: #1e293b; border-radius: 12px; padding: 20px; border: 1px solid #334155;")
+        status_box_layout = QVBoxLayout(status_box)
+        
+        self.daemon_status = QLabel("● Backend Service: Running")
+        self.daemon_status.setStyleSheet("color: #10b981; font-weight: bold;")
+        status_box_layout.addWidget(self.daemon_status)
+        
+        layout.addWidget(status_box)
         
         layout.addStretch()
         return page
+
+    def update_dashboard_stats(self):
+        try:
+            import psutil
+            import time
+            from datetime import datetime
+            
+            cpu = f"{psutil.cpu_percent()}%"
+            ram = f"{psutil.virtual_memory().percent}%"
+            
+            boot_time = datetime.fromtimestamp(psutil.boot_time())
+            uptime = datetime.now() - boot_time
+            uptime_str = str(uptime).split('.')[0]
+            
+            if hasattr(self, 'stat_cards'):
+                self.stat_cards["CPU"].setText(cpu)
+                self.stat_cards["RAM"].setText(ram)
+                self.stat_cards["Uptime"].setText(uptime_str)
+        except Exception as e:
+            print(f"Stats update error: {e}")
 
     def create_tool_page(self, name, description):
         page = QWidget()
@@ -272,12 +321,41 @@ class AddToysMainWindow(QMainWindow):
     def load_theme(self):
         self.setStyleSheet("""
             QMainWindow { background-color: #0f172a; }
-            #sidebar { background-color: #0f172a; border-right: 1px solid #1e293b; color: #94a3b8; font-size: 14px; }
-            #sidebar::item { padding: 10px; border-radius: 5px; margin: 2px 10px; }
-            #sidebar::item:selected { background-color: #10b981; color: white; }
-            #sidebar::item:hover:!selected { background-color: #1e293b; color: white; }
+            #sidebar { 
+                background-color: #0f172a; 
+                border-right: 1px solid #1e293b; 
+                color: #94a3b8; 
+                font-size: 14px; 
+                outline: none;
+            }
+            #sidebar::item { 
+                padding: 12px 15px; 
+                border-radius: 8px; 
+                margin: 4px 12px; 
+                border: none;
+            }
+            #sidebar::item:selected { 
+                background-color: #10b981; 
+                color: white; 
+                font-weight: bold;
+            }
+            #sidebar::item:hover:!selected { 
+                background-color: #1e293b; 
+                color: white; 
+            }
             QLabel { color: white; }
             QCheckBox { color: white; }
+            QPushButton#action_btn {
+                background-color: #10b981;
+                color: white;
+                border-radius: 6px;
+                padding: 12px;
+                font-weight: bold;
+                font-size: 14px;
+            }
+            QPushButton#action_btn:hover {
+                background-color: #059669;
+            }
         """)
 
 def main():

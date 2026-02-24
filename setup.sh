@@ -6,7 +6,11 @@ echo "🚀 Starting AddToys Installation..."
 # 1. Install System Dependencies
 echo "📦 Installing system dependencies..."
 sudo apt update
-sudo apt install -y python3-pyqt6 python3-pyqt6.qtwebengine python3-psutil python3-pil python3-pyperclip python3-pynput python3-pytesseract tesseract-ocr wmctrl x11-utils xdotool
+sudo apt install -y python3-pip python3-pyqt6 python3-pyqt6.qtwebengine python3-psutil python3-pil python3-pyperclip python3-pynput tesseract-ocr wmctrl x11-utils xdotool libxcb-cursor0
+
+# 2. Install Python Dependencies via Pip (to avoid missing apt packages)
+echo "🐍 Installing python dependencies..."
+pip3 install pytesseract pynput pyperclip psutil --break-system-packages || pip3 install pytesseract pynput pyperclip psutil
 
 # 2. Create Application Directory
 echo "📂 Creating application directory..."
